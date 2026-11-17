@@ -13,6 +13,9 @@ export const ROSTER: RosterMember[] = [
   { name: '杨陈香', elder: false },
 ]
 
+// 固定排除的客服：无论固定名单还是跟随 CSV 名单，都不计入统计
+export const EXCLUDED_NAMES: string[] = ['杨旭', '范旭', '姜萌', '杨丽']
+
 // 模板 AA1:AO1 表头
 export const TABLE_HEADERS: string[] = [
   '',
@@ -32,8 +35,8 @@ export const TABLE_HEADERS: string[] = [
   '参评率',
 ]
 
-// 画布按 1x 坐标布局，导出时放大 scale 倍，2100 × 684 与模板截图一致
-export const LAYOUT = { colWidth: 70, rowHeight: 19, rows: 18, cols: 15, scale: 2 }
+// 画布按 1x 坐标布局，导出时放大 scale 倍，6 人名单时 1050 × 342（导出 2100 × 684）与模板截图一致
+export const LAYOUT = { colWidth: 70, rowHeight: 19, cols: 15, scale: 2 }
 
 export const COLORS = {
   header: '#70AD47',

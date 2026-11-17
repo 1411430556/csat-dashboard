@@ -1,4 +1,5 @@
-import { ROSTER } from './constants'
+import { EXCLUDED_NAMES, ROSTER } from './constants'
+import type { RosterMember } from './constants'
 import type { CsvRecord } from './csv'
 
 // 评价等级由「推平结果」的 id 决定：5 非常满意 ~ 1 非常不满意
@@ -47,14 +48,35 @@ export interface Stats {
   elder: Aggregate
 }
 
+export interface StatsOptions {
+  // 动态名单：在原名单之后追加 CSV 中出现的新客服；新客服不计入「老人」分组
+  dynamicRoster?: boolean
+}
+
 function isRating(value: number): value is Rating {
   return value >= 1 && value <= 5
 }
 
+// 固定模式使用模板名单；动态模式保留原名单顺序，按首次出现顺序追加新客服
+function resolveRoster(records: CsvRecord[], dynamicRoster: boolean): RosterMember[] {
+  const members: RosterMember[] = ROSTER.map(item => ({ ...item }))
+  if (!dynamicRoster) return members
+
+  const known = new Set(members.map(item => item.name))
+  records.forEach(record => {
+    if (EXCLUDED_NAMES.indexOf(record.agent) !== -1) return
+    if (known.has(record.agent)) return
+    known.add(record.agent)
+    members.push({ name: record.agent, elder: false })
+  })
+  return members
+}
+
 // 与模板 COUNTIFS 口径一致
-export function computeStats(records: CsvRecord[]): Stats {
+export function computeStats(records: CsvRecord[], options: StatsOptions = {}): Stats {
+  const roster = resolveRoster(records, options.dynamicRoster === true)
   const base = new Map<string, PersonCounters>()
-  ROSTER.forEach(item => {
+  roster.forEach(item => {
     base.set(item.name, {
       name: item.name,
       elder: item.elder,
@@ -76,8 +98,8 @@ export function computeStats(records: CsvRecord[]): Stats {
     if (isRating(record.rating)) stat.ratings[record.rating] += 1
   })
 
-  const people = ROSTER.map(item => {
-    // 名单固定，上面的初始化保证每个名字都存在
+  const people = roster.map(item => {
+    // 名单已在上方完成初始化，保证每个名字都存在
     const stat = base.get(item.name)!
     const points =
       stat.ratings[5] * 5 +

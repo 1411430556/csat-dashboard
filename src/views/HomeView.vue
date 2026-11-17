@@ -148,6 +148,13 @@
           </n-button>
         </n-space>
       </template>
+      <div class="canvas-toolbar">
+        <div class="roster-toggle">
+          <n-switch v-model:value="dynamicRoster" size="small" />
+          <span>跟随 CSV 名单生成</span>
+        </div>
+        <span class="roster-hint">{{ rosterHint }}</span>
+      </div>
       <div class="canvas-wrap">
         <canvas ref="canvasRef"></canvas>
       </div>
@@ -156,12 +163,12 @@
 </template>
 
 <script setup lang="ts">
-  import { nextTick, ref, watch } from 'vue'
-  import { NButton, NCard, NSpace, NUpload, NUploadDragger, useMessage } from 'naive-ui'
+  import { computed, nextTick, ref, watch } from 'vue'
+  import { NButton, NCard, NSpace, NSwitch, NUpload, NUploadDragger, useMessage } from 'naive-ui'
   import type { UploadCustomRequestOptions } from 'naive-ui'
   import { decodeFileBuffer, readRecords } from '../lib/csv'
+  import type { CsvRecord } from '../lib/csv'
   import { computeStats } from '../lib/stats'
-  import type { Stats } from '../lib/stats'
   import { describePeriod } from '../lib/format'
   import { renderImage } from '../lib/render'
   import DailyQuote from '../components/DailyQuote.vue'
@@ -169,15 +176,28 @@
   const message = useMessage()
   const hasResult = ref(false)
   const metaParts = ref<string[]>([])
-  const stats = ref<Stats | null>(null)
+  const records = ref<CsvRecord[] | null>(null)
+  // 开关状态：false 使用固定名单，true 按 CSV 中出现的客服追加名单
+  const dynamicRoster = ref(false)
   const canvasRef = ref<HTMLCanvasElement | null>(null)
+
+  const stats = computed(() =>
+    records.value ? computeStats(records.value, { dynamicRoster: dynamicRoster.value }) : null,
+  )
+
+  const rosterHint = computed(() => {
+    if (!dynamicRoster.value || !stats.value) return '固定 6 人名单'
+    return '当前 ' + stats.value.people.length + ' 人'
+  })
 
   watch(
     stats,
     async value => {
       if (!value) return
       await nextTick()
-      if (canvasRef.value) renderImage(canvasRef.value, value)
+      if (canvasRef.value) {
+        renderImage(canvasRef.value, value, { dynamicRoster: dynamicRoster.value })
+      }
     },
     { flush: 'post' },
   )
@@ -193,17 +213,17 @@
 
       const buffer = await file.arrayBuffer()
       const decoded = decodeFileBuffer(buffer)
-      const records = readRecords(decoded.text.replace(/^\uFEFF/, ''))
-      if (records.length === 0) throw new Error('未解析到有效数据，请检查 CSV 内容')
+      const parsed = readRecords(decoded.text.replace(/^\uFEFF/, ''))
+      if (parsed.length === 0) throw new Error('未解析到有效数据，请检查 CSV 内容')
 
-      const parts = [file.name, records.length + ' 条记录']
-      const period = describePeriod(records)
+      const parts = [file.name, parsed.length + ' 条记录']
+      const period = describePeriod(parsed)
       if (period) parts.push(period)
       parts.push('编码 ' + decoded.encoding)
 
       metaParts.value = parts
+      records.value = parsed
       hasResult.value = true
-      stats.value = computeStats(records)
     } catch (error) {
       message.error(
         error instanceof Error && error.message ? error.message : '文件解析失败，请检查 CSV 内容',
@@ -244,8 +264,9 @@
 
   function reset() {
     hasResult.value = false
-    stats.value = null
+    records.value = null
     metaParts.value = []
+    dynamicRoster.value = false
   }
 
   function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {

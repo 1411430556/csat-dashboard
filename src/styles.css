@@ -359,6 +359,29 @@ h1::after {
   box-shadow: 0 8px 20px rgba(112, 173, 71, 0.32);
 }
 
+/* 统计图工具栏：固定名单 / 跟随 CSV 名单切换 */
+.canvas-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.roster-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.roster-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
 .canvas-wrap {
   padding: 16px;
   border: 1px solid rgba(15, 23, 42, 0.07);

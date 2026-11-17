@@ -34,7 +34,17 @@ function fillBlock(
   ctx.fillRect(x, y, width, height)
 }
 
-function drawGrid(ctx: CanvasRenderingContext2D, width: number, height: number) {
+// 表格总行数：1 行表头 + N 行明细 + 3 行留白 + 2 行汇总表头 + N 行个人达成（6 人时与模板 18 行一致）
+function totalRows(peopleCount: number) {
+  return peopleCount * 2 + 6
+}
+
+// 汇总区两行表头的起始行
+function summaryTopRow(peopleCount: number) {
+  return peopleCount + 4
+}
+
+function drawGrid(ctx: CanvasRenderingContext2D, width: number, height: number, rows: number) {
   ctx.strokeStyle = COLORS.grid
   ctx.lineWidth = 0.5
   ctx.beginPath()
@@ -45,7 +55,7 @@ function drawGrid(ctx: CanvasRenderingContext2D, width: number, height: number) 
     ctx.lineTo(x, height - 0.25)
   }
 
-  for (let j = 0; j <= LAYOUT.rows; j++) {
+  for (let j = 0; j <= rows; j++) {
     const y = Math.min(j * LAYOUT.rowHeight + 0.25, height - 0.25)
     ctx.moveTo(0.25, y)
     ctx.lineTo(width - 0.25, y)
@@ -140,12 +150,14 @@ function drawMergedValue(
   drawText(ctx, text, x + width / 2, y + height / 2)
 }
 
-function drawSummary(ctx: CanvasRenderingContext2D, stats: Stats) {
+function drawSummary(ctx: CanvasRenderingContext2D, stats: Stats, mergeSpan: number) {
   const colWidth = LAYOUT.colWidth
   const rowHeight = LAYOUT.rowHeight
-  const top = 10 * rowHeight
+  const peopleCount = stats.people.length
+  const top = summaryTopRow(peopleCount) * rowHeight
+  const personalTop = peopleCount + 6
 
-  // 第 11-12 行：探探基础 / 个人达成 / 团队达成 / 老人整体达成
+  // 汇总表头：探探基础 / 个人达成 / 团队达成 / 老人整体达成
   fillBlock(ctx, 0, top, colWidth, rowHeight * 2, COLORS.summaryBlue)
   drawText(ctx, '探探基础', colWidth / 2, top + rowHeight)
 
@@ -174,9 +186,9 @@ function drawSummary(ctx: CanvasRenderingContext2D, stats: Stats) {
     drawText(ctx, item.text, x + colWidth / 2, y + rowHeight / 2)
   })
 
-  // 第 13-18 行：个人达成（空白与低于阈值同样显示浅红，与模板条件格式一致）
+  // 个人达成明细：每人一行
   stats.people.forEach((person, index) => {
-    const y = (12 + index) * rowHeight
+    const y = (personalTop + index) * rowHeight
     const personalSatisfaction = {
       text: person.satisfaction === null ? '' : formatPercent(person.satisfaction, 2),
       pink: person.satisfaction === null || person.satisfaction < THRESHOLD.satisfaction,
@@ -205,17 +217,28 @@ function drawSummary(ctx: CanvasRenderingContext2D, stats: Stats) {
     })
   })
 
-  // 团队 / 老人汇总：模板 AD13:AE16、AG13:AH16 为四行合并单元格
-  drawMergedValue(ctx, 3, 12, 4, formatPercent(stats.team.satisfaction, 2))
-  drawMergedValue(ctx, 4, 12, 4, formatPercent(stats.team.manualRate, 2))
-  drawMergedValue(ctx, 6, 12, 4, formatPercent(stats.elder.satisfaction, 2))
-  drawMergedValue(ctx, 7, 12, 4, formatPercent(stats.elder.manualRate, 2))
+  // 团队 / 老人汇总：模板为四行合并单元格，动态名单下铺满整段个人达成行
+  drawMergedValue(ctx, 3, personalTop, mergeSpan, formatPercent(stats.team.satisfaction, 2))
+  drawMergedValue(ctx, 4, personalTop, mergeSpan, formatPercent(stats.team.manualRate, 2))
+  drawMergedValue(ctx, 6, personalTop, mergeSpan, formatPercent(stats.elder.satisfaction, 2))
+  drawMergedValue(ctx, 7, personalTop, mergeSpan, formatPercent(stats.elder.manualRate, 2))
 }
 
-export function renderImage(canvas: HTMLCanvasElement, stats: Stats): HTMLCanvasElement {
+export interface RenderOptions {
+  // 动态名单：汇总合并单元格随人数撑满，避免新增人员后汇总区下方出现大片空白
+  dynamicRoster?: boolean
+}
+
+export function renderImage(
+  canvas: HTMLCanvasElement,
+  stats: Stats,
+  options: RenderOptions = {},
+): HTMLCanvasElement {
   const scale = LAYOUT.scale
   const width = LAYOUT.colWidth * LAYOUT.cols
-  const height = LAYOUT.rowHeight * LAYOUT.rows
+  const peopleCount = stats.people.length
+  const rows = totalRows(peopleCount)
+  const height = LAYOUT.rowHeight * rows
 
   canvas.width = width * scale
   canvas.height = height * scale
@@ -225,9 +248,9 @@ export function renderImage(canvas: HTMLCanvasElement, stats: Stats): HTMLCanvas
   ctx.clearRect(0, 0, width, height)
   fillBlock(ctx, 0, 0, width, height, '#FFFFFF')
 
-  drawGrid(ctx, width, height)
+  drawGrid(ctx, width, height, rows)
   drawPersonTable(ctx, stats.people)
-  drawSummary(ctx, stats)
+  drawSummary(ctx, stats, options.dynamicRoster ? peopleCount : 4)
 
   return canvas
 }
