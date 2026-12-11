@@ -193,7 +193,8 @@ h1::after {
 }
 
 /* 计算结果面板顶部彩条 */
-.result-panel::before {
+.result-panel::before,
+.report-panel::before {
   content: '';
   position: absolute;
   top: 0;
@@ -400,6 +401,43 @@ canvas {
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
 }
 
+/* ---------- 工作汇报 ---------- */
+.report-tip {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.report-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.report-select {
+  width: 168px;
+}
+
+.report-select--shift {
+  width: 118px;
+}
+
+.report-preview {
+  margin: 14px 0 0;
+  padding: 16px 18px;
+  border: 1px solid rgba(112, 173, 71, 0.22);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, #fcfdfb 0%, #f4f9ef 100%);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 /* ---------- 动效 ---------- */
 @keyframes rise {
   from {
@@ -509,6 +547,12 @@ canvas {
 
   .canvas-wrap {
     padding: 8px;
+  }
+
+  .report-select,
+  .report-select--shift {
+    flex: 1 1 140px;
+    width: auto;
   }
 
   .n-space {

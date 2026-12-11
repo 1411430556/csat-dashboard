@@ -5,6 +5,12 @@ export function formatPercent(value: number | null | undefined, digits: number):
   return (value * 100).toFixed(digits) + '%'
 }
 
+// 汇报文本用：最多两位小数且去掉末尾的 0，如 75.00% → 75%、36.36% → 36.36%
+export function formatPercentCompact(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '-'
+  return (value * 100).toFixed(2).replace(/\.?0+$/, '') + '%'
+}
+
 export function parseDate(raw: string): Date | null {
   if (!raw) return null
   const matched = raw.match(/(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/)
