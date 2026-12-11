@@ -160,68 +160,21 @@
       </div>
     </n-card>
 
-    <n-card v-if="hasResult" class="panel report-panel" :bordered="false">
-      <template #header>
-        <div>
-          <h2 class="result-title">工作汇报</h2>
-          <p class="report-tip">选择客服与班次，自动填充服务量、参评率、满意度与不满意个数</p>
-        </div>
-      </template>
-      <template #header-extra>
-        <n-button type="primary" @click="copyReportText">
-          <template #icon>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <rect x="9" y="9" width="11" height="11" rx="2" />
-              <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
-            </svg>
-          </template>
-          复制文本
-        </n-button>
-      </template>
-      <div class="report-controls">
-        <n-select
-          v-model:value="reportName"
-          class="report-select"
-          placeholder="选择客服"
-          :options="nameOptions"
-        />
-        <n-select
-          v-model:value="reportShift"
-          class="report-select report-select--shift"
-          :options="SHIFT_OPTIONS"
-        />
-      </div>
-      <pre class="report-preview">{{ reportText }}</pre>
-    </n-card>
+    <WorkReportCard v-if="hasResult" :people="reportPeople" />
   </main>
 </template>
 
 <script setup lang="ts">
   import { computed, nextTick, ref, watch } from 'vue'
-  import {
-    NButton,
-    NCard,
-    NSelect,
-    NSpace,
-    NSwitch,
-    NUpload,
-    NUploadDragger,
-    useMessage,
-  } from 'naive-ui'
+  import { NButton, NCard, NSpace, NSwitch, NUpload, NUploadDragger, useMessage } from 'naive-ui'
   import type { UploadCustomRequestOptions } from 'naive-ui'
   import { decodeFileBuffer, readRecords } from '../lib/csv'
   import type { CsvRecord } from '../lib/csv'
   import { computeStats } from '../lib/stats'
-  import { describePeriod, formatPercentCompact } from '../lib/format'
+  import { describePeriod } from '../lib/format'
   import { renderImage } from '../lib/render'
   import DailyQuote from '../components/DailyQuote.vue'
+  import WorkReportCard from '../components/WorkReportCard.vue'
 
   const message = useMessage()
   const hasResult = ref(false)
@@ -240,57 +193,8 @@
     return '当前 ' + stats.value.people.length + ' 人'
   })
 
-  // 工作汇报：下拉选择客服与班次，自动填充汇报文本
-  const reportName = ref('')
-  const reportShift = ref('A')
-  const SHIFT_OPTIONS = [
-    { label: 'A 班', value: 'A' },
-    { label: 'C 班', value: 'C' },
-    { label: 'D 班', value: 'D' },
-  ]
-  const nameOptions = computed(() =>
-    (stats.value?.people ?? []).map(person => ({ label: person.name, value: person.name })),
-  )
-
-  // 名单变化（如开启动态名单）时，保证当前选中的客服仍然存在
-  watch(
-    stats,
-    value => {
-      const people = value?.people ?? []
-      if (people.some(person => person.name === reportName.value)) return
-      reportName.value = people[0]?.name ?? ''
-    },
-    { immediate: true },
-  )
-
-  const reportText = computed(() => {
-    const now = new Date()
-    const title = now.getMonth() + 1 + '月' + now.getDate() + '日工作汇报'
-    const person = stats.value?.people.find(item => item.name === reportName.value)
-    if (!person) return title
-
-    return [
-      title,
-      '当日探探基础接通率截至当前：',
-      reportShift.value + '班服务量：' + person.services,
-      '参评率：' + formatPercentCompact(person.commentRate),
-      '满意度： ' + formatPercentCompact(person.satisfaction),
-      '不满意个数：' + person.ratings[1],
-      '不满意问题分布： ',
-      '个人收件箱剩余工单量： ',
-    ].join('\n')
-  })
-
-  async function copyReportText() {
-    try {
-      if (!navigator.clipboard) throw new Error('浏览器不支持复制文本')
-      await navigator.clipboard.writeText(reportText.value)
-      message.success('汇报文本已复制，可直接粘贴使用')
-    } catch (error) {
-      console.error('复制汇报文本失败', error)
-      message.error('复制失败，请手动选中文本复制')
-    }
-  }
+  // 工作汇报所需的当前名单，选择、文本生成与复制由 WorkReportCard 维护
+  const reportPeople = computed(() => stats.value?.people ?? [])
 
   watch(
     stats,

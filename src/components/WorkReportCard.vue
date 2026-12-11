@@ -1,0 +1,109 @@
+<template>
+  <n-card class="panel report-panel" :bordered="false">
+    <template #header>
+      <div>
+        <h2 class="result-title">工作汇报</h2>
+        <p class="report-tip">选择客服与班次，自动填充服务量、参评率、满意度与不满意个数</p>
+      </div>
+    </template>
+    <template #header-extra>
+      <n-button type="primary" @click="copyReportText">
+        <template #icon>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="9" y="9" width="11" height="11" rx="2" />
+            <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+          </svg>
+        </template>
+        复制文本
+      </n-button>
+    </template>
+    <div class="report-controls">
+      <n-select
+        v-model:value="reportName"
+        class="report-select"
+        placeholder="选择客服"
+        :options="nameOptions"
+      />
+      <n-select
+        v-model:value="reportShift"
+        class="report-select report-select--shift"
+        :options="SHIFT_OPTIONS"
+      />
+    </div>
+    <pre class="report-preview">{{ reportText }}</pre>
+  </n-card>
+</template>
+
+<script setup lang="ts">
+  import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+  import { NButton, NCard, NSelect, useMessage } from 'naive-ui'
+  import { buildReportText } from '../lib/report'
+  import type { PersonStat } from '../lib/stats'
+
+  const props = defineProps<{ people: PersonStat[] }>()
+
+  const message = useMessage()
+  const SHIFT_OPTIONS = [
+    { label: 'A 班', value: 'A' },
+    { label: 'C 班', value: 'C' },
+    { label: 'D 班', value: 'D' },
+  ]
+  const reportName = ref('')
+  const reportShift = ref('A')
+  // 当前日期：跨天驻留页面时自动刷新，避免汇报标题停留在旧日期
+  const today = ref(new Date())
+  let todayTimer: ReturnType<typeof setInterval> | null = null
+
+  const nameOptions = computed(() =>
+    props.people.map(person => ({ label: person.name, value: person.name })),
+  )
+  const currentPerson = computed(
+    () => props.people.find(person => person.name === reportName.value) ?? null,
+  )
+  const reportText = computed(() =>
+    buildReportText(currentPerson.value, reportShift.value, today.value),
+  )
+
+  // 名单变化时保证当前选中的客服仍然存在
+  watch(
+    () => props.people,
+    people => {
+      if (people.some(person => person.name === reportName.value)) return
+      reportName.value = people[0]?.name ?? ''
+    },
+    { immediate: true },
+  )
+
+  function refreshToday() {
+    const now = new Date()
+    if (today.value.toDateString() !== now.toDateString()) today.value = now
+  }
+
+  onMounted(() => {
+    todayTimer = setInterval(refreshToday, 60_000)
+  })
+
+  onUnmounted(() => {
+    if (todayTimer) clearInterval(todayTimer)
+  })
+
+  async function copyReportText() {
+    try {
+      // 复制前再校准一次日期，确保跨天瞬间复制到的也是当天
+      refreshToday()
+      if (!navigator.clipboard) throw new Error('浏览器不支持复制文本')
+      await navigator.clipboard.writeText(reportText.value)
+      message.success('汇报文本已复制，可直接粘贴使用')
+    } catch (error) {
+      console.error('复制汇报文本失败', error)
+      message.error('复制失败，请手动选中文本复制')
+    }
+  }
+</script>
