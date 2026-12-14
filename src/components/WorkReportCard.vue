@@ -55,6 +55,8 @@
     { label: 'C 班', value: 'C' },
     { label: 'D 班', value: 'D' },
   ]
+  // 默认选中的客服，名单中不存在时回退到第一位
+  const DEFAULT_NAME = '张横舟'
   const reportName = ref('')
   const reportShift = ref('A')
   // 当前日期：跨天驻留页面时自动刷新，避免汇报标题停留在旧日期
@@ -71,12 +73,13 @@
     buildReportText(currentPerson.value, reportShift.value, today.value),
   )
 
-  // 名单变化时保证当前选中的客服仍然存在
+  // 名单变化时保证当前选中的客服仍然存在，否则优先选中默认客服
   watch(
     () => props.people,
     people => {
       if (people.some(person => person.name === reportName.value)) return
-      reportName.value = people[0]?.name ?? ''
+      const preferred = people.find(person => person.name === DEFAULT_NAME)
+      reportName.value = preferred?.name ?? people[0]?.name ?? ''
     },
     { immediate: true },
   )
