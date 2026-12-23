@@ -5,6 +5,7 @@ dist/
 # 本地产物
 .screenshots/
 .trae-html-share-packages/
+.trae/documents/
 _tmp_*
 
 # 日志与缓存
