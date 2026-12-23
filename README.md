@@ -9,7 +9,7 @@
 - 默认按固定 6 人名单统计个人数据，并汇总「团队」与「老人」两组；结果页可切换「跟随 CSV 名单生成」
 - 用 Canvas 直接绘制统计表：表头、汇总行、明细行、条件格式
 - 支持复制图片到剪贴板、下载 PNG
-- 按客服与班次（A / C / D）自动生成工作汇报文本，一键复制
+- 工作汇报班次按钉钉「班表-1」当天排班自动匹配（A / C / D），支持手动修改，一键复制汇报文本
 
 ## 技术栈
 
@@ -108,25 +108,59 @@ A班服务量：27
 
 - 标题按当天日期生成，页面持续打开跨天时会自动更新
 - 客服下拉框的选项来自当前统计名单，默认选中预设客服（该客服不在名单时回退到第一位）；班次可选 A / C / D
+- 班次默认根据当前客服与当天日期，从钉钉「探探-实时班务安排2026 / 班表-1」的排班自动匹配 A / C / D 班
+- 同一客服同一天内手动修改的班次会被保留；切换客服或跨天时重新按班表自动匹配
+- 当天排班为「休 / 节 / 年」时清空并禁用班次下拉框，在下拉框占位与班次旁提示排班状态
+- 查不到记录或查不到该客服时，保留当前班次并提示未查到排班
 - 服务量、参评率、满意度取自统计结果；「不满意个数」取**非常不满意**数量
 - 百分比为紧凑格式，自动去掉末尾多余的 0（如 `75.00%` 显示为 `75%`）
 - 「复制文本」依赖 Clipboard API，需在 `localhost` 或 HTTPS 环境下使用
 
+## 班表同步
+
+工作汇报的班次自动匹配依赖打包在项目内的 `src/data/schedule.json`，由本机已登录的钉钉插件（`dws`）同步生成，不依赖后端或钉钉开发者应用。
+
+- 数据源：钉钉表格「探探-实时班务安排2026」的「班表-1」工作表，文档 ID、工作表 ID、固定名单与读取范围配置在 [scripts/schedule-config.mjs](scripts/schedule-config.mjs)。
+- 同步前确认 dws 已登录：`dws auth status`（登录过期时执行 `dws auth login`）。
+- 脚本会自动查找本机钉钉插件目录中的 `dws`；如需手动指定，可设置环境变量 `DWS_BIN` 为 `dws` 可执行文件路径。
+- 排班有更新时执行：
+
+  ```bash
+  # 只读取并打印摘要，不写入文件
+  pnpm schedule:sync --dry-run
+
+  # 读取「班表-1」并写入 src/data/schedule.json
+  pnpm schedule:sync
+  ```
+
+- 确认 `src/data/schedule.json` 更新后，提交并推送到 `main` 分支，GitHub Actions 会自动重新构建并部署 GitHub Pages。
+- 解析规则：识别表头以「员工信息」开头的多个分块（每块覆盖约每月 16 日至次月 15 日），相邻分块重叠日期以后出现的分块为准；自动推断跨年日期。
+- 仅导出固定名单 6 人、今天前 3 天至后 31 天的排班，不包含其他人员与历史数据。
+- 解析器单元测试：`pnpm test`。
+
 ## 项目结构
 
 ```text
+scripts/
+├── schedule-config.mjs     班表数据源、名单与读取范围配置
+├── schedule-parser.mjs     班表矩阵解析与日期窗口过滤
+├── schedule-parser.test.mjs 解析器单元测试
+└── sync-schedule.mjs       通过 dws 同步班表快照
 src/
 ├── assets/
 │   └── fonts/          LXGWWenKai-Regular.woff2 霞鹜文楷字体（每日一言）
 ├── components/
 │   ├── DailyQuote.vue    每日一言随机诗词横幅
 │   └── WorkReportCard.vue 工作汇报文本生成与复制
+├── data/
+│   └── schedule.json  同步生成的班表快照
 ├── lib/
 │   ├── constants.ts   名单、表头、布局尺寸与配色
 │   ├── csv.ts         CSV 解析、编码识别与字段提取
 │   ├── stats.ts       统计口径计算
 │   ├── format.ts      百分比、日期格式化与统计周期
 │   ├── report.ts      工作汇报文本拼装
+│   ├── schedule.ts    班表查询与班次匹配
 │   └── render.ts      Canvas 统计图绘制
 ├── views/
 │   └── HomeView.vue   上传页与结果页
@@ -137,14 +171,16 @@ src/
 
 ## 可用脚本
 
-| 命令                | 说明                       |
-| ------------------- | -------------------------- |
-| `pnpm dev`          | 启动开发服务器             |
-| `pnpm build`        | 生产构建，输出到 `dist/`   |
-| `pnpm preview`      | 预览构建产物               |
-| `pnpm type-check`   | 运行 `vue-tsc` 类型检查    |
-| `pnpm format`       | 用 Prettier 格式化全部文件 |
-| `pnpm format:check` | 校验格式，不修改文件       |
+| 命令                 | 说明                                         |
+| -------------------- | -------------------------------------------- |
+| `pnpm dev`           | 启动开发服务器                               |
+| `pnpm build`         | 生产构建，输出到 `dist/`                     |
+| `pnpm preview`       | 预览构建产物                                 |
+| `pnpm test`          | 运行班表解析器单元测试                       |
+| `pnpm schedule:sync` | 通过 dws 同步班表到 `src/data/schedule.json` |
+| `pnpm type-check`    | 运行 `vue-tsc` 类型检查                      |
+| `pnpm format`        | 用 Prettier 格式化全部文件                   |
+| `pnpm format:check`  | 校验格式，不修改文件                         |
 
 ## 部署到 GitHub Pages
 

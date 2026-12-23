@@ -3,7 +3,9 @@
     <template #header>
       <div>
         <h2 class="result-title">工作汇报</h2>
-        <p class="report-tip">选择客服与班次，自动填充服务量、参评率、满意度与不满意个数</p>
+        <p class="report-tip">
+          选择客服与班次，班次按今日排班自动匹配且可手动修改，自动填充服务量、参评率、满意度与不满意个数
+        </p>
       </div>
     </template>
     <template #header-extra>
@@ -35,7 +37,10 @@
         v-model:value="reportShift"
         class="report-select report-select--shift"
         :options="SHIFT_OPTIONS"
+        :placeholder="shiftPlaceholder"
+        :disabled="shiftSelectDisabled"
       />
+      <span v-if="shiftHint" class="report-shift-hint">{{ shiftHint }}</span>
     </div>
     <pre class="report-preview">{{ reportText }}</pre>
   </n-card>
@@ -45,6 +50,7 @@
   import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
   import { NButton, NCard, NSelect, useMessage } from 'naive-ui'
   import { buildReportText } from '../lib/report'
+  import { formatScheduleDate, getScheduledShift, isWorkShift } from '../lib/schedule'
   import type { PersonStat } from '../lib/stats'
 
   const props = defineProps<{ people: PersonStat[] }>()
@@ -58,7 +64,7 @@
   // 默认选中的客服，名单中不存在时回退到第一位
   const DEFAULT_NAME = '张横舟'
   const reportName = ref('')
-  const reportShift = ref('A')
+  const reportShift = ref<string | null>('A')
   // 当前日期：跨天驻留页面时自动刷新，避免汇报标题停留在旧日期
   const today = ref(new Date())
   let todayTimer: ReturnType<typeof setInterval> | null = null
@@ -71,6 +77,48 @@
   )
   const reportText = computed(() =>
     buildReportText(currentPerson.value, reportShift.value, today.value),
+  )
+  const todayKey = computed(() => formatScheduleDate(today.value))
+  const scheduledShift = computed(() =>
+    reportName.value ? getScheduledShift(reportName.value, today.value) : null,
+  )
+  const shiftAutoMatched = computed(
+    () => isWorkShift(scheduledShift.value) && reportShift.value === scheduledShift.value,
+  )
+  // 休 / 节 / 年等非工作班次时清空并禁用班次选择，下拉框占位展示当日排班状态
+  const shiftPlaceholder = computed(() => {
+    const raw = scheduledShift.value
+    return raw && !isWorkShift(raw) ? raw : '选择班次'
+  })
+  const shiftSelectDisabled = computed(
+    () => !!scheduledShift.value && !isWorkShift(scheduledShift.value),
+  )
+  const shiftHint = computed(() => {
+    if (!reportName.value) return ''
+    const raw = scheduledShift.value
+    if (!raw) return '今日未查到排班，保留手动选择'
+    if (isWorkShift(raw)) {
+      if (!reportShift.value) return '今日排班：' + raw + ' 班，请手动选择班次'
+      return shiftAutoMatched.value
+        ? '今日排班：' + raw + ' 班，已自动选择'
+        : '今日排班：' + raw + ' 班，当前为手动选择'
+    }
+    return '今日排班：' + raw + '，无需选择班次'
+  })
+
+  // 切换客服或跨天时按班表重新匹配；同一客服同一天内的手动选择不会被覆盖
+  watch(
+    [reportName, todayKey],
+    ([name]) => {
+      if (!name) return
+      const raw = getScheduledShift(name, today.value)
+      if (isWorkShift(raw)) {
+        reportShift.value = raw
+      } else if (raw) {
+        reportShift.value = null
+      }
+    },
+    { immediate: true },
   )
 
   // 名单变化时保证当前选中的客服仍然存在，否则优先选中默认客服
