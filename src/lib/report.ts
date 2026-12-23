@@ -17,7 +17,7 @@ export function buildReportText(
     '参评率：' + formatPercentCompact(person.commentRate),
     '满意度： ' + formatPercentCompact(person.satisfaction),
     '不满意个数：' + person.ratings[1],
-    '不满意问题分布： ',
+    person.ratings[1] === 0 ? '不满意问题分布：/' : '不满意问题分布： ',
     '个人收件箱剩余工单量： ',
   ].join('\n')
 }
