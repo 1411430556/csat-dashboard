@@ -1,6 +1,6 @@
 <template>
   <n-config-provider :locale="zhCN" :date-locale="dateZhCN" :theme-overrides="themeOverrides">
-    <n-message-provider>
+    <n-message-provider placement="top-right">
       <HomeView />
     </n-message-provider>
   </n-config-provider>

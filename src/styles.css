@@ -409,25 +409,105 @@ canvas {
   color: var(--muted);
 }
 
-.report-controls {
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.report-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid rgba(112, 173, 71, 0.22);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, #fcfdfb 0%, #f4f9ef 100%);
+}
+
+.report-card--off {
+  border-color: rgba(156, 0, 6, 0.24);
+  background: linear-gradient(180deg, #fff3f4 0%, #ffd9de 100%);
+}
+
+.report-card--annual {
+  border-color: rgba(126, 87, 194, 0.26);
+  background: linear-gradient(180deg, #faf6ff 0%, #eadfff 100%);
+}
+
+.report-card--off .report-preview,
+.report-card--annual .report-preview {
+  background: rgba(255, 255, 255, 0.68);
+}
+
+.report-card--off .report-preview {
+  border-color: rgba(156, 0, 6, 0.18);
+}
+
+.report-card--annual .report-preview {
+  border-color: rgba(126, 87, 194, 0.18);
+}
+
+.report-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.report-card-title {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.report-card-name {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.report-card-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-}
-
-.report-select {
-  width: 168px;
-}
-
-.report-select--shift {
-  width: 118px;
-}
-
-.report-shift-hint {
-  font-size: 12.5px;
-  line-height: 1.6;
+  gap: 4px 6px;
+  font-size: 11.5px;
+  line-height: 1.5;
   color: var(--muted);
+}
+
+.report-card-shift {
+  flex: none;
+  padding: 1px 7px;
+  border: 1px solid rgba(112, 173, 71, 0.28);
+  border-radius: 999px;
+  background: rgba(112, 173, 71, 0.1);
+  color: var(--green-dark);
+  font-weight: 500;
+}
+
+.report-card-shift--off {
+  border-color: rgba(156, 0, 6, 0.24);
+  background: #ffc7ce;
+  color: #9c0006;
+}
+
+.report-card-shift--annual {
+  border-color: rgba(91, 58, 138, 0.24);
+  background: #e4d6ff;
+  color: #5b3a8a;
+}
+
+.report-card-hint {
+  min-width: 0;
+}
+
+.report-copy-btn {
+  flex: none;
 }
 
 .report-preview {
@@ -442,6 +522,14 @@ canvas {
   line-height: 1.9;
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+.report-preview--card {
+  margin: 0;
+  padding: 12px 13px;
+  background: rgba(255, 255, 255, 0.72);
+  font-size: 12.5px;
+  line-height: 1.8;
 }
 
 /* ---------- 动效 ---------- */
@@ -483,6 +571,12 @@ canvas {
 }
 
 /* ---------- 响应式 ---------- */
+@media (max-width: 900px) {
+  .report-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 640px) {
   body {
     background-attachment: scroll;
@@ -555,10 +649,8 @@ canvas {
     padding: 8px;
   }
 
-  .report-select,
-  .report-select--shift {
-    flex: 1 1 140px;
-    width: auto;
+  .report-grid {
+    grid-template-columns: 1fr;
   }
 
   .n-space {
