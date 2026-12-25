@@ -331,6 +331,50 @@ h1::after {
   display: inline-block;
 }
 
+/* ---------- 签名逐笔写出（Hand-drawn signature） ---------- */
+.signature-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 28px;
+  padding: 4px 0;
+}
+
+.sg {
+  --sg-thickness: 3px;
+  --sg-ink: var(--green-dark);
+  display: block;
+  width: min(260px, 64vw);
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* 遮罩中线：白色描边显露下方墨迹，笔画粗细由填充轮廓本身表现 */
+.sg-path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 18px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+/* 墨迹：不等宽填充轮廓，起笔收笔自然收锋 */
+.sg-ink {
+  fill: var(--sg-ink);
+  stroke: none;
+}
+
+.signature-caption {
+  font-size: 12px;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
 .subtitle {
   margin: 12px 0 0;
   color: var(--muted);
