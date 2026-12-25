@@ -8,7 +8,7 @@
         </p>
       </div>
     </template>
-    <div class="report-grid">
+    <div ref="gridRef" class="report-grid">
       <article
         v-for="card in reportCards"
         :key="card.name"
@@ -81,6 +81,8 @@
   import { buildReportText } from '../lib/report'
   import { getScheduledShift, isWorkShift } from '../lib/schedule'
   import type { WorkShift } from '../lib/schedule'
+  import { tilt3d } from '../lib/tilt'
+  import type { Tilt3dController } from '../lib/tilt'
   import type { PersonStat } from '../lib/stats'
 
   interface ShiftMatch {
@@ -94,6 +96,8 @@
   // 当前日期：跨天驻留页面时自动刷新，避免汇报标题停留在旧日期
   const today = ref(new Date())
   let todayTimer: ReturnType<typeof setInterval> | null = null
+  const gridRef = ref<HTMLElement | null>(null)
+  let tiltController: Tilt3dController | null = null
 
   function resolveScheduledShift(name: string, date: Date): ShiftMatch {
     const raw = getScheduledShift(name, date)
@@ -141,10 +145,21 @@
 
   onMounted(() => {
     todayTimer = setInterval(() => refreshToday(), 60_000)
+    // 卡片列表 3D 跟随倾斜：边上倾斜 8°，透视 1000px，跟随与回正 300ms
+    if (gridRef.value) {
+      tiltController = tilt3d(gridRef.value.querySelectorAll<HTMLElement>('.report-card'), {
+        angle: 8,
+        perspective: 1000,
+        duration: 300,
+        easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+      })
+    }
   })
 
   onUnmounted(() => {
     if (todayTimer) clearInterval(todayTimer)
+    tiltController?.destroy()
+    tiltController = null
   })
 
   async function copyReportText(person: PersonStat) {
@@ -324,6 +339,21 @@
   @media (max-width: 640px) {
     .report-grid {
       grid-template-columns: 1fr;
+    }
+  }
+
+  /* 3D 跟随倾斜：由 src/lib/tilt.ts 给卡片加上 .tilt 并设置 CSS 变量，只动 transform 不引起重排 */
+  .tilt {
+    transform: perspective(var(--tilt-perspective, 1000px)) rotateX(var(--tilt-x, 0deg))
+      rotateY(var(--tilt-y, 0deg));
+    transition: transform var(--tilt-duration, 300ms) var(--tilt-easing, ease-out);
+  }
+
+  /* 系统开启「减少动态」时直接显示平的最终状态 */
+  @media (prefers-reduced-motion: reduce) {
+    .tilt {
+      transform: none;
+      transition: none;
     }
   }
 </style>
