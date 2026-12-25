@@ -87,7 +87,7 @@ CSV 表头必须包含以下列（列名需完全一致）：
 - 满意度低于 70%、参评率或人工推评率低于 30% 时，按模板条件格式标红
 - 无有效数据时显示 `#DIV/0!`
 
-名单固定写在 [src/lib/constants.ts](src/lib/constants.ts)，成员或「老人」划分变化时需同步修改。
+名单固定写在 [src/data/roster.json](src/data/roster.json)，由 [src/lib/constants.ts](src/lib/constants.ts) 导出为 `ROSTER`，并与班表同步脚本共用同一份数据；成员或「老人」划分变化时只需修改该文件。
 
 开启「跟随 CSV 名单生成」后，保留固定名单顺序，并把 CSV 中首次出现的新客服按出现顺序追加到名单末尾；`杨旭`、`范旭`、`姜萌`、`杨丽` 四人始终不计入统计（见 `EXCLUDED_NAMES`）。
 
@@ -120,7 +120,7 @@ A班服务量：27
 
 工作汇报的班次自动匹配依赖打包在项目内的 `src/data/schedule.json`，由本机已登录的钉钉插件（`dws`）同步生成，不依赖后端或钉钉开发者应用。
 
-- 数据源：钉钉表格「探探-实时班务安排2026」的「班表-1」工作表，文档 ID、工作表 ID、固定名单与读取范围配置在 [scripts/schedule-config.mjs](scripts/schedule-config.mjs)。
+- 数据源：钉钉表格「探探-实时班务安排2026」的「班表-1」工作表，文档 ID、工作表 ID 与读取范围配置在 [scripts/schedule-config.mjs](scripts/schedule-config.mjs)，参与匹配的固定名单与前端共用 [src/data/roster.json](src/data/roster.json)。
 - 同步前确认 dws 已登录：`dws auth status`（登录过期时执行 `dws auth login`）。
 - 脚本会自动查找本机钉钉插件目录中的 `dws`；如需手动指定，可设置环境变量 `DWS_BIN` 为 `dws` 可执行文件路径。
 - 排班有更新时执行：
@@ -136,7 +136,7 @@ A班服务量：27
 - 确认 `src/data/schedule.json` 更新后，提交并推送到 `main` 分支，GitHub Actions 会自动重新构建并部署 GitHub Pages。
 - 解析规则：识别表头以「员工信息」开头的多个分块（每块覆盖约每月 16 日至次月 15 日），相邻分块重叠日期以后出现的分块为准；自动推断跨年日期。
 - 仅导出固定名单 6 人、今天前 3 天至后 31 天的排班，不包含其他人员与历史数据。
-- 解析器单元测试：`pnpm test`。
+- 解析器单元测试：`pnpm schedule:test`。
 
 ## 项目结构
 
@@ -144,8 +144,9 @@ A班服务量：27
 scripts/
 ├── schedule-config.mjs     班表数据源、名单与读取范围配置
 ├── schedule-parser.mjs     班表矩阵解析与日期窗口过滤
-├── schedule-parser.test.mjs 解析器单元测试
 └── sync-schedule.mjs       通过 dws 同步班表快照
+tests/
+└── schedule-parser.test.mjs 班表解析器单元测试
 src/
 ├── assets/
 │   └── fonts/          LXGWWenKai-Regular.woff2 霞鹜文楷字体（每日一言）
@@ -153,9 +154,10 @@ src/
 │   ├── DailyQuote.vue    每日一言随机诗词横幅
 │   └── WorkReportCard.vue 工作汇报文本生成与复制
 ├── data/
+│   ├── roster.json    固定客服名单（前端与班表同步脚本共用）
 │   └── schedule.json  同步生成的班表快照
 ├── lib/
-│   ├── constants.ts   名单、表头、布局尺寸与配色
+│   ├── constants.ts   名单导出、表头、布局尺寸与配色
 │   ├── csv.ts         CSV 解析、编码识别与字段提取
 │   ├── stats.ts       统计口径计算
 │   ├── format.ts      百分比、日期格式化与统计周期
@@ -176,7 +178,7 @@ src/
 | `pnpm dev`           | 启动开发服务器                               |
 | `pnpm build`         | 生产构建，输出到 `dist/`                     |
 | `pnpm preview`       | 预览构建产物                                 |
-| `pnpm test`          | 运行班表解析器单元测试                       |
+| `pnpm schedule:test` | 运行班表解析器单元测试                       |
 | `pnpm schedule:sync` | 通过 dws 同步班表到 `src/data/schedule.json` |
 | `pnpm type-check`    | 运行 `vue-tsc` 类型检查                      |
 | `pnpm format`        | 用 Prettier 格式化全部文件                   |

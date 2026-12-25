@@ -7,7 +7,7 @@ import {
   normalizeShift,
   parseDateCell,
   parseScheduleMatrix,
-} from './schedule-parser.mjs'
+} from '../scripts/schedule-parser.mjs'
 
 const REFERENCE_DATE = new Date('2026-12-23T04:00:00Z')
 const ROSTER = ['王兰', '张横舟']

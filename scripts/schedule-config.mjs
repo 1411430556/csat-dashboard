@@ -1,11 +1,17 @@
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
 // 班表数据源与同步配置：表格结构或参与匹配的名单变化时修改此文件
 export const WORKBOOK_ID = 'ZX6GRezwJl7ZoLDLCRRKgam0VdqbropQ'
 export const WORKBOOK_NAME = '探探-实时班务安排2026'
 export const SHEET_ID = 'st-c2846266-149059'
 export const SHEET_NAME = '班表-1'
 
-// 与 src/lib/constants.ts 中的 ROSTER 保持一致
-export const ROSTER_NAMES = ['王兰', '毛儀', '张宣雨', '张横舟', '王佳雪', '杨陈香']
+// 参与匹配的固定名单与前端共用 src/data/roster.json（由 src/lib/constants.ts 导出为 ROSTER）
+const ROOT_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const roster = JSON.parse(readFileSync(resolve(ROOT_DIR, 'src/data/roster.json'), 'utf8'))
+export const ROSTER_NAMES = roster.map(item => item.name)
 
 // 读取范围：A1:AJ{MAX_ROW}，按 CHUNK_ROWS 分块避免单次读取单元格过多
 export const MAX_ROW = 400

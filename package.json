@@ -10,7 +10,7 @@
     "build": "vite build",
     "type-check": "vue-tsc --noEmit",
     "preview": "vite preview",
-    "schedule:test": "node --test scripts/schedule-parser.test.mjs",
+    "schedule:test": "node --test tests/schedule-parser.test.mjs",
     "schedule:sync": "node scripts/sync-schedule.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

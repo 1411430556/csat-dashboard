@@ -1,17 +1,13 @@
+import rosterData from '../data/roster.json'
+
+// 名单数据源为 src/data/roster.json，与 scripts/schedule-config.mjs 共用，避免两处维护
 // 名单与模板 AA2:AA7 保持一致；elder 为 true 表示计入「老人整体达成」分组（模板取前 4 人）
 export interface RosterMember {
   name: string
   elder: boolean
 }
 
-export const ROSTER: RosterMember[] = [
-  { name: '王兰', elder: true },
-  { name: '毛儀', elder: true },
-  { name: '张宣雨', elder: true },
-  { name: '张横舟', elder: true },
-  { name: '王佳雪', elder: false },
-  { name: '杨陈香', elder: false },
-]
+export const ROSTER: RosterMember[] = rosterData
 
 // 固定排除的客服：无论固定名单还是跟随 CSV 名单，都不计入统计
 export const EXCLUDED_NAMES: string[] = ['杨旭', '范旭', '姜萌', '杨丽']
