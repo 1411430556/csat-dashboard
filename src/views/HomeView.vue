@@ -5,7 +5,7 @@
         <i class="badge-dot" aria-hidden="true"></i>
         客服满意度自动统计
       </span>
-      <h1>探探团队在线满意度</h1>
+      <h1 ref="titleRef">探探团队在线满意度</h1>
       <p class="subtitle">上传数据源 CSV，自动计算满意度并生成可一键复制的统计图</p>
     </header>
 
@@ -165,7 +165,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, nextTick, ref, watch } from 'vue'
+  import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
   import { NButton, NCard, NSpace, NSwitch, NUpload, NUploadDragger, useMessage } from 'naive-ui'
   import type { UploadCustomRequestOptions } from 'naive-ui'
   import { decodeFileBuffer, readRecords } from '../lib/csv'
@@ -173,10 +173,13 @@
   import { computeStats } from '../lib/stats'
   import { describePeriod } from '../lib/format'
   import { renderImage } from '../lib/render'
+  import { wordBlurReveal } from '../lib/wordBlurReveal'
   import DailyQuote from '../components/DailyQuote.vue'
   import WorkReportCard from '../components/WorkReportCard.vue'
 
   const message = useMessage()
+  const titleRef = ref<HTMLElement | null>(null)
+  let cancelTitleReveal: (() => void) | null = null
   const hasResult = ref(false)
   const metaParts = ref<string[]>([])
   const records = ref<CsvRecord[] | null>(null)
@@ -195,6 +198,24 @@
 
   // 工作汇报所需的当前名单，选择、文本生成与复制由 WorkReportCard 维护
   const reportPeople = computed(() => stats.value?.people ?? [])
+
+  onMounted(() => {
+    // 首屏标题逐词模糊浮现：每词 700ms、词间隔 90ms、首词延迟 100ms、起始模糊 12px
+    if (titleRef.value) {
+      cancelTitleReveal = wordBlurReveal(titleRef.value, {
+        duration: 700,
+        stagger: 90,
+        delay: 100,
+        blur: 12,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      })
+    }
+  })
+
+  onUnmounted(() => {
+    cancelTitleReveal?.()
+    cancelTitleReveal = null
+  })
 
   watch(
     stats,
