@@ -33,29 +33,40 @@
               <span class="report-card-hint">{{ card.hint }}</span>
             </span>
           </div>
-          <n-button
-            class="report-copy-btn"
-            size="small"
-            secondary
-            type="primary"
-            :aria-label="'复制 ' + card.name + ' 的汇报文本'"
-            @click="copyReportText(card.person)"
-          >
-            <template #icon>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+          <n-tooltip :disabled="card.canCopy">
+            <template #trigger>
+              <span
+                class="report-copy-wrap"
+                :class="{ 'report-copy-wrap--disabled': !card.canCopy }"
               >
-                <rect x="9" y="9" width="11" height="11" rx="2" />
-                <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
-              </svg>
+                <n-button
+                  class="report-copy-btn"
+                  size="small"
+                  secondary
+                  type="primary"
+                  :disabled="!card.canCopy"
+                  :aria-label="'复制 ' + card.name + ' 的汇报文本'"
+                  @click="copyReportText(card.person)"
+                >
+                  <template #icon>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="9" y="9" width="11" height="11" rx="2" />
+                      <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+                    </svg>
+                  </template>
+                  复制
+                </n-button>
+              </span>
             </template>
-            复制
-          </n-button>
+            {{ card.disabledReason }}
+          </n-tooltip>
         </div>
         <pre class="report-preview report-preview--card">{{ card.reportText }}</pre>
       </article>
@@ -65,7 +76,7 @@
 
 <script setup lang="ts">
   import { computed, onMounted, onUnmounted, ref } from 'vue'
-  import { NButton, NCard, useMessage } from 'naive-ui'
+  import { NButton, NCard, NTooltip, useMessage } from 'naive-ui'
   import { ROSTER } from '../lib/constants'
   import { buildReportText } from '../lib/report'
   import { getScheduledShift, isWorkShift } from '../lib/schedule'
@@ -89,6 +100,15 @@
     return { raw, workShift: isWorkShift(raw) ? raw : null }
   }
 
+  // 非 A / C / D 班（休息、年假、未排班等）不可复制，返回悬停提示文案
+  function copyDisabledReason(rawShift: string | null, workShift: WorkShift | null): string {
+    if (workShift) return ''
+    if (rawShift === '年' || rawShift === '年假') return '今日年假，无需复制'
+    if (rawShift === '节') return '今日节假日，无需复制'
+    if (rawShift === '休') return '今日休息，无需复制'
+    return rawShift ? '今日排班：' + rawShift + '，无需复制' : '今日未排班，无需复制'
+  }
+
   const reportCards = computed(() =>
     props.people.slice(0, ROSTER.length).map(person => {
       const { raw: rawShift, workShift } = resolveScheduledShift(person.name, today.value)
@@ -108,6 +128,8 @@
         hint,
         isOffDuty: !!rawShift && !workShift,
         isAnnualLeave: rawShift === '年' || rawShift === '年假',
+        canCopy: workShift !== null,
+        disabledReason: copyDisabledReason(rawShift, workShift),
         reportText: buildReportText(person, workShift, today.value),
       }
     }),
@@ -257,8 +279,18 @@
     min-width: 0;
   }
 
-  .report-copy-btn {
+  .report-copy-wrap {
+    display: inline-flex;
     flex: none;
+  }
+
+  /* 禁用时把鼠标事件交给外层包裹元素，保证悬停提示可以弹出 */
+  .report-copy-wrap--disabled {
+    cursor: not-allowed;
+  }
+
+  .report-copy-wrap--disabled .report-copy-btn {
+    pointer-events: none;
   }
 
   .report-preview {
