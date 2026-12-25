@@ -18,6 +18,7 @@
           'report-card--annual': card.isAnnualLeave,
         }"
       >
+        <span class="beam" aria-hidden="true"><i></i></span>
         <div class="report-card-header">
           <div class="report-card-title">
             <span class="report-card-name">{{ card.name }}</span>
@@ -204,6 +205,7 @@
   }
 
   .report-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -349,11 +351,95 @@
     transition: transform var(--tilt-duration, 300ms) var(--tilt-easing, ease-out);
   }
 
-  /* 系统开启「减少动态」时直接显示平的最终状态 */
+  /* 流光边框：悬停卡片时出现，一道光沿边框匀速转圈（一圈 4 秒） */
+  .beam {
+    --beam-duration: 4000ms;
+    --beam-width: 2px;
+    --beam-color: #fb7185;
+    --beam-tail: #20de7f;
+    --beam-tail: #d9f99d;
+    --beam-tail: #f472b6;
+    /* 备选配色：取消某一组注释放到上面生效位置即可切换（同名变量后写的覆盖先写的）
+    --beam-color: #d9f99d;
+    --beam-tail: #70ad47;
+
+    --beam-color: #f472b6;
+    --beam-tail: #a855f7;
+
+    --beam-color: #fbbf24;
+    --beam-tail: #e15712;
+
+    --beam-color: #67e8f9;
+    --beam-tail: #3b82f6;
+
+    --beam-color: #fb7185;
+    --beam-tail: #e11d48;
+
+    --beam-color: #5eead4;
+    --beam-tail: #0d9488;
+    */
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    padding: var(--beam-width);
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+
+  .report-card:hover .beam {
+    opacity: 1;
+  }
+
+  /* 转的是一层画着锥形渐变的方块，只动 rotate（交给显卡），不转渐变自己的角度 */
+  .beam > i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 200%;
+    aspect-ratio: 1;
+    background: conic-gradient(
+      transparent 0 62%,
+      var(--beam-tail) 84%,
+      var(--beam-color) 99%,
+      transparent
+    );
+    translate: -50% -50%;
+    animation: beam-turn var(--beam-duration) linear infinite;
+    animation-play-state: paused;
+  }
+
+  .report-card:hover .beam > i {
+    animation-play-state: running;
+  }
+
+  @keyframes beam-turn {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  /* 系统开启「减少动态」时直接显示最终状态：卡片保持平的，流光停在边框一处不转 */
   @media (prefers-reduced-motion: reduce) {
     .tilt {
       transform: none;
       transition: none;
+    }
+
+    .beam {
+      transition: none;
+    }
+
+    .beam > i {
+      animation: none;
     }
   }
 </style>
