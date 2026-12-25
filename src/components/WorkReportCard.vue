@@ -211,32 +211,29 @@
     gap: 10px;
     min-width: 0;
     padding: 14px;
-    border: 1px solid rgba(112, 173, 71, 0.22);
+    border: 1px solid var(--report-card-border);
     border-radius: var(--radius-md);
-    background: linear-gradient(180deg, #fcfdfb 0%, #f4f9ef 100%);
+    background: var(--report-card-bg);
   }
 
   .report-card--off {
-    border-color: rgba(156, 0, 6, 0.24);
-    background: linear-gradient(180deg, #fff3f4 0%, #ffd9de 100%);
+    border-color: var(--off-border);
+    background: var(--off-bg);
   }
 
   .report-card--annual {
-    border-color: rgba(126, 87, 194, 0.26);
-    background: linear-gradient(180deg, #faf6ff 0%, #eadfff 100%);
-  }
-
-  .report-card--off .report-preview,
-  .report-card--annual .report-preview {
-    background: rgba(255, 255, 255, 0.68);
+    border-color: var(--annual-border);
+    background: var(--annual-bg);
   }
 
   .report-card--off .report-preview {
-    border-color: rgba(156, 0, 6, 0.18);
+    background: var(--off-preview-bg);
+    border-color: var(--off-preview-border);
   }
 
   .report-card--annual .report-preview {
-    border-color: rgba(126, 87, 194, 0.18);
+    background: var(--annual-preview-bg);
+    border-color: var(--annual-preview-border);
   }
 
   .report-card-header {
@@ -273,23 +270,23 @@
   .report-card-shift {
     flex: none;
     padding: 1px 7px;
-    border: 1px solid rgba(112, 173, 71, 0.28);
+    border: 1px solid var(--shift-border);
     border-radius: 999px;
-    background: rgba(112, 173, 71, 0.1);
+    background: var(--shift-bg);
     color: var(--green-dark);
     font-weight: 500;
   }
 
   .report-card-shift--off {
-    border-color: rgba(156, 0, 6, 0.24);
-    background: #ffc7ce;
-    color: #9c0006;
+    border-color: var(--off-shift-border);
+    background: var(--off-shift-bg);
+    color: var(--off-shift-ink);
   }
 
   .report-card-shift--annual {
-    border-color: rgba(91, 58, 138, 0.24);
-    background: #e4d6ff;
-    color: #5b3a8a;
+    border-color: var(--annual-shift-border);
+    background: var(--annual-shift-bg);
+    color: var(--annual-shift-ink);
   }
 
   .report-card-hint {
@@ -313,9 +310,9 @@
   .report-preview {
     margin: 14px 0 0;
     padding: 16px 18px;
-    border: 1px solid rgba(112, 173, 71, 0.22);
+    border: 1px solid var(--report-preview-border);
     border-radius: var(--radius-md);
-    background: linear-gradient(180deg, #fcfdfb 0%, #f4f9ef 100%);
+    background: var(--report-preview-bg);
     color: var(--ink);
     font-family: inherit;
     font-size: 13.5px;
@@ -327,7 +324,7 @@
   .report-preview--card {
     margin: 0;
     padding: 12px 13px;
-    background: rgba(255, 255, 255, 0.72);
+    background: var(--report-preview-card-bg);
     font-size: 12.5px;
     line-height: 1.8;
   }

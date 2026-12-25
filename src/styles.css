@@ -6,7 +6,9 @@
   font-display: swap;
 }
 
+/* 主题语义变量：亮色默认值；暗色主题在 html[data-theme='dark'] 中覆盖 */
 :root {
+  color-scheme: light;
   --green: #70ad47;
   --green-dark: #5b9438;
   --ink: #222a23;
@@ -14,29 +16,10 @@
   --line: #e3e6dc;
   --radius-lg: 18px;
   --radius-md: 14px;
-}
 
-* {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  margin: 0;
-}
-
-html {
-  background: #f2efe8;
-}
-
-body {
-  min-height: 100vh;
-  color: var(--ink);
-  font-family:
-    'LXGW WenKai', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', 'Source Han Sans SC',
-    sans-serif;
-  background-color: #f1ede4;
-  background-image:
+  --html-bg: #f2efe8;
+  --page-bg-color: #f1ede4;
+  --page-bg-image:
     /* 内容区柔光，让视线聚焦到中间 */
     radial-gradient(
       760px 380px at 50% 2%,
@@ -60,6 +43,200 @@ body {
     /* 四角轻微暗角，增加纵深 */
     radial-gradient(150% 150% at 50% 50%, rgba(255, 255, 255, 0) 55%, rgba(44, 58, 36, 0.1) 100%),
     linear-gradient(175deg, #f7f4ec 0%, #f0ece3 50%, #e9e5db 100%);
+  --noise-opacity: 0.3;
+  --noise-blend: multiply;
+  --selection-bg: rgba(112, 173, 71, 0.24);
+
+  --panel-bg: rgba(255, 255, 255, 0.92);
+  --panel-border: rgba(255, 255, 255, 0.85);
+  --panel-inset: #ffffff;
+  --panel-shadow-soft: rgba(35, 46, 30, 0.04);
+  --panel-shadow-deep: rgba(35, 46, 30, 0.1);
+
+  --badge-bg: rgba(255, 255, 255, 0.58);
+  --badge-border: rgba(112, 173, 71, 0.26);
+  --badge-shadow: rgba(63, 90, 45, 0.06);
+
+  --chip-bg: rgba(112, 173, 71, 0.07);
+  --chip-border: rgba(112, 173, 71, 0.18);
+  --meta-chip-bg: #f5f8f3;
+
+  --upload-border: rgba(112, 173, 71, 0.42);
+  --upload-bg:
+    radial-gradient(560px 210px at 50% 0%, rgba(112, 173, 71, 0.1), rgba(112, 173, 71, 0) 72%),
+    linear-gradient(180deg, #fcfdfb 0%, #f6faf2 100%);
+  --upload-hover-bg:
+    radial-gradient(560px 220px at 50% 0%, rgba(112, 173, 71, 0.16), rgba(112, 173, 71, 0) 72%),
+    linear-gradient(180deg, #fbfdf9 0%, #eef7e7 100%);
+  --upload-hover-shadow:
+    inset 0 0 0 1px rgba(112, 173, 71, 0.16), 0 8px 24px rgba(112, 173, 71, 0.1);
+
+  --dropzone-icon-bg: linear-gradient(160deg, #ffffff 0%, #eaf4e2 100%);
+  --dropzone-icon-border: rgba(112, 173, 71, 0.26);
+  --dropzone-icon-shadow: 0 8px 18px rgba(112, 173, 71, 0.16), inset 0 1px 0 #ffffff;
+
+  --canvas-wrap-bg: linear-gradient(180deg, #fafbfd 0%, #f2f5f9 100%);
+  --canvas-wrap-border: rgba(15, 23, 42, 0.07);
+  --canvas-wrap-inset: rgba(15, 23, 42, 0.04);
+  --canvas-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+
+  --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(250, 252, 246, 0.86) 100%);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-inset: #ffffff;
+  --glass-shadow-soft: rgba(35, 46, 30, 0.04);
+  --glass-shadow-deep: rgba(35, 46, 30, 0.09);
+  --glass-frame: rgba(112, 173, 71, 0.28);
+
+  --report-card-bg: linear-gradient(180deg, #fcfdfb 0%, #f4f9ef 100%);
+  --report-card-border: rgba(112, 173, 71, 0.22);
+  --report-preview-bg: linear-gradient(180deg, #fcfdfb 0%, #f4f9ef 100%);
+  --report-preview-border: rgba(112, 173, 71, 0.22);
+  --report-preview-card-bg: rgba(255, 255, 255, 0.72);
+  --shift-bg: rgba(112, 173, 71, 0.1);
+  --shift-border: rgba(112, 173, 71, 0.28);
+  --off-bg: linear-gradient(180deg, #fff3f4 0%, #ffd9de 100%);
+  --off-border: rgba(156, 0, 6, 0.24);
+  --off-preview-bg: rgba(255, 255, 255, 0.68);
+  --off-preview-border: rgba(156, 0, 6, 0.18);
+  --off-shift-bg: #ffc7ce;
+  --off-shift-border: rgba(156, 0, 6, 0.24);
+  --off-shift-ink: #9c0006;
+  --annual-bg: linear-gradient(180deg, #faf6ff 0%, #eadfff 100%);
+  --annual-border: rgba(126, 87, 194, 0.26);
+  --annual-preview-bg: rgba(255, 255, 255, 0.68);
+  --annual-preview-border: rgba(126, 87, 194, 0.18);
+  --annual-shift-bg: #e4d6ff;
+  --annual-shift-border: rgba(91, 58, 138, 0.24);
+  --annual-shift-ink: #5b3a8a;
+
+  --theme-toggle-bg: rgba(255, 255, 255, 0.72);
+  --theme-toggle-border: rgba(255, 255, 255, 0.9);
+  --theme-toggle-shadow: 0 6px 18px rgba(35, 46, 30, 0.12), inset 0 1px 0 #ffffff;
+  --theme-toggle-hover-shadow: 0 10px 24px rgba(35, 46, 30, 0.18), inset 0 1px 0 #ffffff;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --green: #77b652;
+  --green-dark: #8ccb65;
+  --ink: #e8edf3;
+  --muted: #98a2ad;
+  --line: rgba(255, 255, 255, 0.12);
+
+  --html-bg: #0b0d12;
+  --page-bg-color: #0d1016;
+  --page-bg-image:
+    radial-gradient(
+      760px 380px at 50% 2%,
+      rgba(155, 168, 255, 0.08) 0%,
+      rgba(155, 168, 255, 0) 70%
+    ),
+    radial-gradient(1200px 720px at 0% -16%, rgba(58, 112, 40, 0.32) 0%, rgba(58, 112, 40, 0) 62%),
+    radial-gradient(
+      950px 600px at 102% -4%,
+      rgba(112, 173, 71, 0.16) 0%,
+      rgba(112, 173, 71, 0) 58%
+    ),
+    radial-gradient(
+      1100px 800px at 72% 120%,
+      rgba(187, 158, 96, 0.1) 0%,
+      rgba(187, 158, 96, 0) 64%
+    ),
+    radial-gradient(150% 150% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.4) 100%),
+    linear-gradient(175deg, #121722 0%, #0f1218 50%, #0b0d12 100%);
+  --noise-opacity: 0.18;
+  --noise-blend: soft-light;
+  --selection-bg: rgba(112, 173, 71, 0.35);
+
+  --panel-bg: rgba(20, 24, 32, 0.9);
+  --panel-border: rgba(255, 255, 255, 0.08);
+  --panel-inset: rgba(255, 255, 255, 0.06);
+  --panel-shadow-soft: rgba(0, 0, 0, 0.35);
+  --panel-shadow-deep: rgba(0, 0, 0, 0.55);
+
+  --badge-bg: rgba(255, 255, 255, 0.06);
+  --badge-border: rgba(112, 173, 71, 0.32);
+  --badge-shadow: rgba(0, 0, 0, 0.25);
+
+  --chip-bg: rgba(112, 173, 71, 0.12);
+  --chip-border: rgba(112, 173, 71, 0.26);
+  --meta-chip-bg: rgba(255, 255, 255, 0.06);
+
+  --upload-border: rgba(112, 173, 71, 0.36);
+  --upload-bg:
+    radial-gradient(560px 210px at 50% 0%, rgba(112, 173, 71, 0.14), rgba(112, 173, 71, 0) 72%),
+    linear-gradient(180deg, #161b24 0%, #11151c 100%);
+  --upload-hover-bg:
+    radial-gradient(560px 220px at 50% 0%, rgba(112, 173, 71, 0.2), rgba(112, 173, 71, 0) 72%),
+    linear-gradient(180deg, #19202a 0%, #131a15 100%);
+  --upload-hover-shadow: inset 0 0 0 1px rgba(112, 173, 71, 0.22), 0 8px 24px rgba(0, 0, 0, 0.4);
+
+  --dropzone-icon-bg: linear-gradient(160deg, #212736 0%, #16211a 100%);
+  --dropzone-icon-border: rgba(112, 173, 71, 0.3);
+  --dropzone-icon-shadow: 0 8px 18px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  --canvas-wrap-bg: linear-gradient(180deg, #171c26 0%, #12161f 100%);
+  --canvas-wrap-border: rgba(255, 255, 255, 0.08);
+  --canvas-wrap-inset: rgba(0, 0, 0, 0.4);
+  --canvas-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+
+  --glass-bg: linear-gradient(135deg, rgba(24, 29, 40, 0.92) 0%, rgba(18, 22, 30, 0.84) 100%);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-inset: rgba(255, 255, 255, 0.06);
+  --glass-shadow-soft: rgba(0, 0, 0, 0.35);
+  --glass-shadow-deep: rgba(0, 0, 0, 0.5);
+  --glass-frame: rgba(112, 173, 71, 0.32);
+
+  --report-card-bg: linear-gradient(180deg, #171d26 0%, #12171f 100%);
+  --report-card-border: rgba(112, 173, 71, 0.24);
+  --report-preview-bg: linear-gradient(180deg, #171d26 0%, #12171f 100%);
+  --report-preview-border: rgba(112, 173, 71, 0.22);
+  --report-preview-card-bg: rgba(255, 255, 255, 0.04);
+  --shift-bg: rgba(112, 173, 71, 0.14);
+  --shift-border: rgba(112, 173, 71, 0.32);
+  --off-bg: linear-gradient(180deg, #2a1a1d 0%, #351b20 100%);
+  --off-border: rgba(255, 120, 130, 0.28);
+  --off-preview-bg: rgba(0, 0, 0, 0.22);
+  --off-preview-border: rgba(255, 120, 130, 0.22);
+  --off-shift-bg: rgba(255, 120, 130, 0.18);
+  --off-shift-border: rgba(255, 120, 130, 0.3);
+  --off-shift-ink: #ffb3bb;
+  --annual-bg: linear-gradient(180deg, #221c31 0%, #2b2243 100%);
+  --annual-border: rgba(160, 130, 230, 0.3);
+  --annual-preview-bg: rgba(0, 0, 0, 0.2);
+  --annual-preview-border: rgba(160, 130, 230, 0.24);
+  --annual-shift-bg: rgba(160, 130, 230, 0.2);
+  --annual-shift-border: rgba(160, 130, 230, 0.32);
+  --annual-shift-ink: #d6c3ff;
+
+  --theme-toggle-bg: rgba(22, 26, 35, 0.78);
+  --theme-toggle-border: rgba(255, 255, 255, 0.12);
+  --theme-toggle-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --theme-toggle-hover-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+html {
+  background: var(--html-bg);
+}
+
+body {
+  min-height: 100vh;
+  color: var(--ink);
+  font-family:
+    'LXGW WenKai', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', 'Source Han Sans SC',
+    sans-serif;
+  background-color: var(--page-bg-color);
+  background-image: var(--page-bg-image);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
@@ -71,10 +248,10 @@ body::after {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.3;
+  opacity: var(--noise-opacity);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E");
   background-size: 160px 160px;
-  mix-blend-mode: multiply;
+  mix-blend-mode: var(--noise-blend);
 }
 
 #app {
@@ -83,7 +260,7 @@ body::after {
 }
 
 ::selection {
-  background: rgba(112, 173, 71, 0.24);
+  background: var(--selection-bg);
 }
 
 .page {
@@ -105,12 +282,12 @@ body::after {
   gap: 8px;
   padding: 6px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(112, 173, 71, 0.26);
-  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid var(--badge-border);
+  background: var(--badge-bg);
   color: var(--green-dark);
   font-size: 12px;
   letter-spacing: 0.06em;
-  box-shadow: 0 2px 10px rgba(63, 90, 45, 0.06);
+  box-shadow: 0 2px 10px var(--badge-shadow);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
@@ -160,13 +337,13 @@ h1::after {
 /* ---------- 面板：Naive UI Card 定制 ---------- */
 .panel.n-card {
   position: relative;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
   border-radius: var(--radius-lg);
   box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 2px 4px rgba(35, 46, 30, 0.04),
-    0 24px 56px rgba(35, 46, 30, 0.1);
+    inset 0 1px 0 var(--panel-inset),
+    0 2px 4px var(--panel-shadow-soft),
+    0 24px 56px var(--panel-shadow-deep);
   backdrop-filter: blur(16px) saturate(1.05);
   -webkit-backdrop-filter: blur(16px) saturate(1.05);
   overflow: hidden;
@@ -206,11 +383,9 @@ h1::after {
 /* ---------- 上传区 ---------- */
 .upload-zone .n-upload-dragger {
   padding: 50px 24px 44px;
-  border: 1.5px dashed rgba(112, 173, 71, 0.42);
+  border: 1.5px dashed var(--upload-border);
   border-radius: var(--radius-md);
-  background:
-    radial-gradient(560px 210px at 50% 0%, rgba(112, 173, 71, 0.1), rgba(112, 173, 71, 0) 72%),
-    linear-gradient(180deg, #fcfdfb 0%, #f6faf2 100%);
+  background: var(--upload-bg);
   text-align: center;
   transition:
     border-color 0.2s ease,
@@ -221,12 +396,8 @@ h1::after {
 .upload-zone .n-upload-dragger:hover,
 .upload-zone .n-upload-dragger.n-upload-dragger--dragover {
   border-color: var(--green);
-  background:
-    radial-gradient(560px 220px at 50% 0%, rgba(112, 173, 71, 0.16), rgba(112, 173, 71, 0) 72%),
-    linear-gradient(180deg, #fbfdf9 0%, #eef7e7 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(112, 173, 71, 0.16),
-    0 8px 24px rgba(112, 173, 71, 0.1);
+  background: var(--upload-hover-bg);
+  box-shadow: var(--upload-hover-shadow);
 }
 
 .dropzone-icon-wrap {
@@ -235,12 +406,10 @@ h1::after {
   width: 64px;
   height: 64px;
   margin: 0 auto 16px;
-  border: 1px solid rgba(112, 173, 71, 0.26);
+  border: 1px solid var(--dropzone-icon-border);
   border-radius: 50%;
-  background: linear-gradient(160deg, #ffffff 0%, #eaf4e2 100%);
-  box-shadow:
-    0 8px 18px rgba(112, 173, 71, 0.16),
-    inset 0 1px 0 #ffffff;
+  background: var(--dropzone-icon-bg);
+  box-shadow: var(--dropzone-icon-shadow);
   transition: transform 0.25s ease;
 }
 
@@ -287,9 +456,9 @@ h1::after {
   align-items: center;
   gap: 6px;
   padding: 5px 11px;
-  border: 1px solid rgba(112, 173, 71, 0.18);
+  border: 1px solid var(--chip-border);
   border-radius: 999px;
-  background: rgba(112, 173, 71, 0.07);
+  background: var(--chip-bg);
   color: var(--green-dark);
   font-size: 12px;
   line-height: 1.5;
@@ -334,7 +503,7 @@ h1::after {
   padding: 3px 9px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: #f5f8f3;
+  background: var(--meta-chip-bg);
   color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
@@ -384,10 +553,10 @@ h1::after {
 
 .canvas-wrap {
   padding: 16px;
-  border: 1px solid rgba(15, 23, 42, 0.07);
+  border: 1px solid var(--canvas-wrap-border);
   border-radius: var(--radius-md);
-  background: linear-gradient(180deg, #fafbfd 0%, #f2f5f9 100%);
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+  background: var(--canvas-wrap-bg);
+  box-shadow: inset 0 1px 2px var(--canvas-wrap-inset);
   overflow: auto;
 }
 
@@ -397,7 +566,7 @@ canvas {
   height: auto;
   background: #ffffff;
   border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  box-shadow: var(--canvas-shadow);
 }
 
 /* ---------- 动效 ---------- */
@@ -517,5 +686,67 @@ canvas {
 
   .n-space .n-button {
     flex: 1;
+  }
+}
+
+/* ---------- 圆形扩散换肤：View Transition 期间的裁剪样式 ---------- */
+/* 圆心、半径、时长、缓动由 themeReveal.ts 写在 html 的内联自定义属性上 */
+/* 仅在本次原生转场期间关掉默认交叉淡化与组合动画，旧/新截图的堆叠顺序决定圆是长大还是收回 */
+html[data-tcr-direction]::view-transition-old(root),
+html[data-tcr-direction]::view-transition-new(root),
+html[data-tcr-direction]::view-transition-group(root),
+html[data-tcr-direction]::view-transition-image-pair(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* 切到暗色：旧亮色截图在下、新暗色截图在上，从按钮中心圆形扩散 */
+html[data-tcr-direction='dark']::view-transition-old(root) {
+  z-index: 1;
+}
+
+html[data-tcr-direction='dark']::view-transition-new(root) {
+  z-index: 2;
+  /* 裁剪动画由 CSS 随伪元素创建立即开始，fill: both 保证首帧即 circle(0)，不会先露出未裁剪的整屏新快照 */
+  animation: tcr-reveal-in var(--tcr-duration, 600ms)
+    var(--tcr-easing, cubic-bezier(0.4, 0, 0.2, 1)) both;
+}
+
+/* 切回亮色：旧暗色截图在上，圆形收回按钮中心 */
+html[data-tcr-direction='light']::view-transition-old(root) {
+  z-index: 2;
+  animation: tcr-reveal-out var(--tcr-duration, 600ms)
+    var(--tcr-easing, cubic-bezier(0.4, 0, 0.2, 1)) both;
+}
+
+html[data-tcr-direction='light']::view-transition-new(root) {
+  z-index: 1;
+}
+
+@keyframes tcr-reveal-in {
+  from {
+    clip-path: circle(0px at var(--tcr-x, 50%) var(--tcr-y, 50%));
+  }
+
+  to {
+    clip-path: circle(var(--tcr-radius, 150vmax) at var(--tcr-x, 50%) var(--tcr-y, 50%));
+  }
+}
+
+@keyframes tcr-reveal-out {
+  from {
+    clip-path: circle(var(--tcr-radius, 150vmax) at var(--tcr-x, 50%) var(--tcr-y, 50%));
+  }
+
+  to {
+    clip-path: circle(0px at var(--tcr-x, 50%) var(--tcr-y, 50%));
+  }
+}
+
+/* 系统开启「减少动态」时兜底：不播放裁剪动画，直接呈现最终主题 */
+@media (prefers-reduced-motion: reduce) {
+  html[data-tcr-direction]::view-transition-old(root),
+  html[data-tcr-direction]::view-transition-new(root) {
+    animation: none;
   }
 }

@@ -71,19 +71,15 @@
     display: flex;
     align-items: center;
     gap: 16px;
-    background: linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.94) 0%,
-      rgba(250, 252, 246, 0.86) 100%
-    );
-    border: 1px solid rgba(255, 255, 255, 0.85);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
     border-radius: 16px;
     box-shadow:
-      inset 0 1px 0 #ffffff,
-      0 2px 4px rgba(35, 46, 30, 0.04),
-      0 20px 48px rgba(35, 46, 30, 0.09);
-    backdrop-filter: blur(16px) saturate(1.05);
+      inset 0 1px 0 var(--glass-inset),
+      0 2px 4px var(--glass-shadow-soft),
+      0 20px 48px var(--glass-shadow-deep);
     -webkit-backdrop-filter: blur(16px) saturate(1.05);
+    backdrop-filter: blur(16px) saturate(1.05);
     padding: 18px 22px;
     overflow: hidden;
     animation: dq-rise 0.55s 0.1s cubic-bezier(0.22, 0.61, 0.36, 1) both;
@@ -93,7 +89,7 @@
     content: '';
     position: absolute;
     inset: 4px;
-    border: 1px solid rgba(112, 173, 71, 0.28);
+    border: 1px solid var(--glass-frame);
     border-radius: 12px;
     pointer-events: none;
   }

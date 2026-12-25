@@ -7,6 +7,16 @@
     <!-- 每日一言接口域名预解析：省掉首次请求时的 DNS 查询时间 -->
     <link rel="dns-prefetch" href="https://api.shwgij.com" />
     <title>探探团队在线满意度</title>
+    <script>
+      // 首屏前恢复上次选择：默认暗色，仅当用户主动切到亮色（本地存储为 light）时保持亮色
+      ;(function () {
+        var theme = 'dark'
+        try {
+          if (localStorage.getItem('csat-dashboard-theme') === 'light') theme = 'light'
+        } catch (error) {}
+        document.documentElement.dataset.theme = theme
+      })()
+    </script>
   </head>
   <body>
     <div id="app"></div>
